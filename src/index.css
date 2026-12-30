@@ -1,0 +1,343 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   TRIARCH design tokens
+   ------------------------------------------------------------------ */
+@theme {
+  /* "Ledger" palette: warm paper, felt and ink, with a Milanese bottle green and last-wood brown.
+     Token names are kept so every page picks up the new palette. */
+  --color-ivory: #f6f3ee;      /* paper — page ground */
+  --color-ivory-2: #ebe5da;    /* felt — image wells, cards */
+  --color-greige: #ddd5c8;     /* hairlines */
+  --color-stone: #b1a797;
+  --color-taupe: #766c60;      /* stitch — secondary text (AA on paper) */
+  --color-bronze: #6b4a2e;     /* last-wood — links, hovers, accents */
+  --color-gold: #b08a57;       /* burnish — numerals, rules */
+  --color-gold-light: #d6bd8e;
+  --color-charcoal: #1f1d1a;
+  --color-ink: #141311;
+  --color-bottle: #2f3b33;     /* bottle green — deep bands */
+  --color-bottle-deep: #222b25;
+
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-brand: "Cinzel", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.7s ease both;
+  --animate-slow-zoom: slow-zoom 9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-in-right: slide-in-right 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(26px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slow-zoom {
+    from { transform: scale(1.09); }
+    to { transform: scale(1); }
+  }
+  @keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-ivory font-sans font-light text-charcoal;
+  }
+  /* balanced headings, no orphaned last words */
+  h1, h2, h3, blockquote {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* keyboard users get a clear ring; mouse clicks don't leave a box around links (e.g. the logo) */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-bronze);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--color-charcoal);
+    color: var(--color-ivory);
+  }
+  /* quiet number fields: no browser spinners */
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.4;
+  }
+}
+
+@layer components {
+  .container-luxe {
+    @apply mx-auto w-full max-w-[1480px] px-5 sm:px-8 lg:px-12;
+  }
+  .eyebrow {
+    @apply text-[11px] font-normal tracking-[0.32em] text-taupe uppercase;
+  }
+  .heading-xl {
+    @apply font-display text-[44px] leading-[0.98] font-light tracking-[-0.01em] sm:text-6xl lg:text-7xl xl:text-[88px];
+  }
+  .heading-lg {
+    @apply font-display text-4xl leading-[1.04] font-light sm:text-5xl lg:text-6xl;
+  }
+  .heading-md {
+    @apply font-display text-3xl leading-tight font-light sm:text-4xl;
+  }
+
+  .btn {
+    @apply inline-flex h-12 items-center justify-center gap-3 px-8 text-[11px] font-normal tracking-[0.28em] whitespace-nowrap uppercase transition-all duration-500 ease-luxe select-none disabled:opacity-40;
+  }
+  .btn-dark {
+    @apply bg-charcoal text-ivory hover:bg-bronze;
+  }
+  .btn-light {
+    @apply bg-ivory text-charcoal hover:bg-white;
+  }
+  .btn-outline {
+    @apply border border-charcoal/80 text-charcoal hover:bg-charcoal hover:text-ivory;
+  }
+  .btn-outline-light {
+    @apply border border-white/70 text-white hover:bg-white hover:text-charcoal;
+  }
+  .btn-sm {
+    @apply h-10 px-5 text-[10px] tracking-[0.24em];
+  }
+
+  .link-line {
+    @apply relative inline-block;
+  }
+  .link-line::after {
+    content: "";
+    @apply absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-luxe;
+  }
+  .link-line:hover::after,
+  .link-line[aria-current="page"]::after {
+    @apply origin-left scale-x-100;
+  }
+  .link-under {
+    @apply border-b border-current pb-0.5 text-[11px] tracking-[0.28em] uppercase transition-colors hover:text-bronze;
+  }
+
+  .field {
+    @apply h-12 w-full border-0 border-b border-greige bg-transparent px-0 text-[15px] text-charcoal transition-colors placeholder:text-stone focus:border-charcoal focus:outline-none;
+  }
+  .field-box {
+    @apply h-11 w-full border border-greige bg-white px-4 text-sm text-charcoal transition-colors placeholder:text-stone focus:border-charcoal focus:outline-none;
+  }
+  textarea.field-box {
+    @apply h-auto py-3;
+  }
+  .label {
+    @apply mb-2 block text-[10px] font-normal tracking-[0.24em] text-taupe uppercase;
+  }
+  .field-error {
+    @apply mt-1.5 text-xs text-[#9b3b2f];
+  }
+
+  .card-surface {
+    @apply border border-greige/70 bg-white;
+  }
+
+  /* Ledger details: a small numbered caption in typewriter type ("N° 014 · Oxford · Goodyear welted") */
+  .numero {
+    @apply font-mono text-[11px] font-normal tracking-[0.06em] text-bronze;
+  }
+  .numero-light {
+    @apply font-mono text-[11px] font-normal tracking-[0.06em] text-gold-light;
+  }
+  /* a burnished 1px rule that draws in when its block is revealed */
+  .rule {
+    @apply block h-px w-16 origin-left bg-gold;
+  }
+  .reveal .rule {
+    transform: scaleX(0);
+    transition: transform 1.2s var(--ease-luxe) 0.25s;
+  }
+  .reveal.is-visible .rule {
+    transform: none;
+  }
+  .btn-bottle {
+    @apply bg-bottle text-ivory hover:bg-bronze;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Depth & 3D ------------------------------------------------------- */
+:root {
+  --shadow-depth:
+    0 1px 1px rgba(22, 22, 22, 0.04),
+    0 4px 8px -2px rgba(22, 22, 22, 0.06),
+    0 18px 36px -14px rgba(60, 44, 26, 0.22);
+  --shadow-depth-lift:
+    0 2px 2px rgba(22, 22, 22, 0.04),
+    0 12px 22px -8px rgba(22, 22, 22, 0.12),
+    0 40px 70px -24px rgba(60, 44, 26, 0.38);
+}
+
+.shadow-depth {
+  box-shadow: var(--shadow-depth);
+}
+
+/* raised static surface (see components/ui/Surface.jsx) — nothing follows the pointer */
+.surface {
+  position: relative;
+  box-shadow: var(--shadow-depth);
+  transition:
+    box-shadow 0.8s var(--ease-luxe),
+    translate 0.8s var(--ease-luxe);
+}
+.surface:hover,
+.group:hover > .surface {
+  box-shadow: var(--shadow-depth-lift);
+  translate: 0 -4px;
+}
+
+/* hero depth: --px/--py (−0.5…0.5) are set from the pointer in Home.jsx; the photo moves against it, the copy with it */
+.depth-far {
+  transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -16px), 0) scale(1.06);
+  transition: transform 1.6s var(--ease-luxe);
+}
+.depth-near {
+  transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 6px), 0);
+  transition: transform 1.6s var(--ease-luxe);
+}
+
+/* gentle hover zoom for photos inside a .group */
+.zoom-soft {
+  transition: scale 1.4s var(--ease-luxe);
+}
+.group:hover .zoom-soft {
+  scale: 1.03;
+}
+
+/* arrows nudge forward on hover */
+.btn svg,
+.group .nudge {
+  transition: translate 0.5s var(--ease-luxe);
+}
+.btn:hover svg,
+.group:hover .nudge {
+  translate: 4px 0;
+}
+
+/* slow, calm float */
+@keyframes float-soft {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+.animate-float {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+/* scroll cue: a line that draws downward */
+@keyframes scroll-cue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.animate-scroll-cue {
+  animation: scroll-cue 2.4s var(--ease-luxe) infinite;
+}
+
+/* sculpted buttons: top highlight and cast shadow; the shadow deepens on hover, presses on click */
+.btn-dark,
+.btn-bottle,
+.btn-light {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(22, 22, 22, 0.18),
+    0 10px 22px -10px rgba(22, 22, 22, 0.5);
+}
+.btn-dark:hover,
+.btn-light:hover,
+.btn-outline:hover,
+.btn-outline-light:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 3px 6px rgba(22, 22, 22, 0.14),
+    0 18px 34px -12px rgba(60, 44, 26, 0.55);
+}
+.btn:active:not(:disabled) {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition-duration: 0.1s;
+}
+
+/* a raised, coin-like disc for icons */
+.coin {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, #ffffff, var(--color-ivory) 55%, var(--color-ivory-2));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -3px 6px rgba(142, 131, 118, 0.25),
+    0 10px 22px -10px rgba(60, 44, 26, 0.45);
+}
+
+/* Scroll reveal ---------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transform: perspective(1200px) translateY(34px) rotateX(9deg);
+  transform-origin: 50% 0%;
+  transition:
+    opacity 1s var(--ease-luxe),
+    transform 1.2s var(--ease-luxe);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
